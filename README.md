@@ -164,7 +164,7 @@ the stacks above, you may not need it.
 <!-- facts:start -->
 ## Facts and sources
 
-Read from the live endpoints; the plan rows follow the December 2026 pricing change. Every number in this README traces to a row here or to a source named
+Plan rows updated December 2026 with the pricing change; the other rows were read from the live endpoints on 2026-10-30. Every number in this README traces to a row here or to a source named
 where it is used. If one does not, open an issue with the file and line.
 
 | Fact | Value | Source |
