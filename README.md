@@ -1,7 +1,7 @@
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/media/customdomain-mark-dark.png"><img src=".github/media/customdomain-mark.png" alt="CustomDomain™" width="56"></picture></p>
 <h1 align="center">Custom domains for website builders</h1>
 <p align="center"><b>How a website builder lets its users publish on their own domain, with the CustomDomain™ widget or on your own.</b></p>
-<p align="center"><a href="https://docs.customdomain.ai/docs/widget-sdk/overview"><img src="https://img.shields.io/badge/docs-the%20widget-1c1917?style=flat" alt="docs"></a> <a href="https://customdomain.ai/gh/website-builders"><img src="https://img.shields.io/badge/website-customdomain.ai-1c1917?style=flat" alt="website"></a> <a href="https://app.customdomain.ai/signup"><img src="https://img.shields.io/badge/start%20free-first%20ten%20domains-1c1917?style=flat" alt="start free"></a> <a href="https://www.producthunt.com/products/custom-domain"><img src="https://img.shields.io/badge/Product%20Hunt-CustomDomain-1c1917?style=flat&logo=producthunt&logoColor=white" alt="Product Hunt"></a></p>
+<p align="center"><a href="https://docs.customdomain.ai/docs/widget-sdk/overview"><img src="https://img.shields.io/badge/docs-the%20widget-1c1917?style=flat" alt="docs"></a> <a href="https://customdomain.ai/gh/website-builders"><img src="https://img.shields.io/badge/website-customdomain.ai-1c1917?style=flat" alt="website"></a> <a href="https://app.customdomain.ai/signup"><img src="https://img.shields.io/badge/sandbox-free%20for%20testing-1c1917?style=flat" alt="Sandbox is free for testing"></a> <a href="https://www.producthunt.com/products/custom-domain"><img src="https://img.shields.io/badge/Product%20Hunt-CustomDomain-1c1917?style=flat&logo=producthunt&logoColor=white" alt="Product Hunt"></a></p>
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/media/widget-flow-dark.png"><img src=".github/media/widget-flow-light.png" alt="The CustomDomain™ widget: your user types their domain, signs in at their provider, and it goes live" width="860"></picture></p>
 
 This repository explains how website builder platforms let their users publish on a domain
@@ -48,14 +48,13 @@ licensed, so adapting any of it for your own help center needs no permission.
 
 ## Quickstart
 
-The repo has no build step. To check the provider numbers the guides quote, call the public
-census endpoint, which is the source they trace to:
+The repo has no build step. To check the provider split the guides describe, call the public
+census endpoint, which is the live source for it:
 
 ```bash
 curl -s https://api.customdomain.ai/v1/providers/census \
   | jq '.count, (.providers | group_by(.mode) | map({(.[0].mode): length}) | add)'
-# 189
-# { "api": 66, "dc": 1, "manual": 116, "oauth": 6 }
+# prints the provider count, then the count per mode
 ```
 
 To run the flow the guides describe, mint a short-lived widget token on your server and open
@@ -87,14 +86,14 @@ answers expire. Order matters. Prove control, then issue the certificate, then r
 or you will eventually serve one customer's site on another person's domain.
 
 What differs between platforms is who writes the records. There are three rails, and the
-provider census counts how many of the 189 known DNS and registrar providers sit on each (2026-10-30):
+[provider census](https://api.customdomain.ai/v1/providers/census) lists every known DNS and registrar provider with the rail it sits on:
 
-| Rail | Providers | User effort |
+| Rail | Census `mode` | User effort |
 |---|---|---|
-| One-click OAuth | 6 | Signs in at their own provider and approves |
-| One-click Domain Connect | 1 | Approves the change at the provider itself |
-| API token | 66 | Pastes one scoped token |
-| Guided manual with automatic verification | 116 | Copies the exact records shown |
+| One-click OAuth | `oauth` | Signs in at their own provider and approves |
+| One-click Domain Connect | `dc` | Approves the change at the provider itself |
+| API token | `api` | Pastes one scoped token |
+| Guided manual with automatic verification | `manual` | Copies the exact records shown |
 
 Treat the browser callback as a UI signal and the webhook as the state change. The events a
 site builder wires up are `connection.live`, `connection.failed`, `domain.record_missing`,
@@ -148,9 +147,10 @@ guide: [Getting started](https://developers.cloudflare.com/cloudflare-for-platfo
 
 **Where CustomDomain™ fits.** Every option above still ends with your customer copying a record into a DNS
 panel. CustomDomain™ is the part that writes it: it detects the customer's DNS provider, writes the records
-through the provider where it can (73 of the 189 providers in the census, by OAuth, Domain Connect or a scoped
-API token), shows the exact records for the other 116, and verifies them in public DNS. It can point domains
-at its own edge, which terminates TLS and proxies to your origin (the Growth plan and up), or at your own
+through the provider where it can (by OAuth, Domain Connect or a scoped API token; the
+[live provider list](https://api.customdomain.ai/v1/providers/census) says which), shows the exact records for the
+others, and verifies them in public DNS. It can point domains
+at its own edge, which terminates TLS and proxies to your origin (the Scale plan and up), or at your own
 infrastructure on every plan: a Vercel project, your Caddy servers, or your Cloudflare for SaaS CNAME target,
 which keeps issuing the certificates. If your customers are happy to paste records and you already run one of
 the stacks above, you may not need it.
@@ -164,18 +164,17 @@ the stacks above, you may not need it.
 <!-- facts:start -->
 ## Facts and sources
 
-Read from the live endpoints on 2026-10-30. Every number in this README traces to a row here or to a source named
+Plan rows updated December 2026 with the pricing change; the other rows were read from the live endpoints on 2026-10-30. Every number in this README traces to a row here or to a source named
 where it is used. If one does not, open an issue with the file and line.
 
 | Fact | Value | Source |
 |---|---|---|
-| DNS providers known | 189 | [`/v1/providers/census`](https://api.customdomain.ai/v1/providers/census) |
-| Automatic path | 73: 66 by scoped API key, 6 by provider sign-in (OAuth), 1 by one-click setup (Domain Connect) | census `mode` |
-| Exact records and provider steps | 116 | census `mode` |
+| DNS providers known | See the live list | [`/v1/providers/census`](https://api.customdomain.ai/v1/providers/census) |
+| Automatic path | Providers whose `mode` is `api` (scoped API key), `oauth` (provider sign-in) or `dc` (Domain Connect, one-click setup) | census `mode` |
+| Exact records and provider steps | Providers whose `mode` is `manual` | census `mode` |
 | Going live | No TXT ownership record. A domain goes `live` when every record resolves. Statuses: `pending`, `propagating`, `live`, `failed` | [Connections](https://docs.customdomain.ai/docs/concepts/connections) |
-| HTTPS on the CustomDomain™ edge | Growth and up. On Starter and Startup, domains point at your servers and you serve TLS | [`/v1/plans`](https://api.customdomain.ai/v1/plans) |
-| Plans | Starter $10 a month, 10 domains a year, hard cap. Startup $149 a month, 600 a year. Growth $649 a month, 600 a year. Premium and Enterprise by contract, 12,000 a year. 14 day trial on Starter, Startup and Growth | [`/v1/plans`](https://api.customdomain.ai/v1/plans) |
-| Free to start | A new workspace connects its first ten domains free. No card needed to sign up | [Plans and quotas](https://docs.customdomain.ai/docs/billing/plans-and-quotas) |
+| HTTPS on the CustomDomain™ edge | Scale and up. On Core, domains point at your servers and you serve TLS | [`/v1/plans`](https://api.customdomain.ai/v1/plans) |
+| Plans | Core $99 a month, includes 100 domains connected each month. Scale $899 a month, includes 1,000 a month. Enterprise by contract. No free trial on any plan. Past the included domains, connections are recorded and keep working | [`/v1/plans`](https://api.customdomain.ai/v1/plans) |
 | REST API | 163 operations on 140 paths, OpenAPI 3.1.0 | [`/v1/openapi.json`](https://api.customdomain.ai/v1/openapi.json) |
 | MCP server | `customdomain-mcp` 0.6.0, 20 tools. Buying a domain through MCP is off on the hosted service | [`mcp.json`](https://mcp.customdomain.ai/.well-known/agent/mcp.json) |
 
@@ -184,7 +183,7 @@ Check the provider split yourself:
 ```sh
 curl -s https://api.customdomain.ai/v1/providers/census \
   | python3 -c 'import json,sys,collections; d=json.load(sys.stdin); print(d["count"], collections.Counter(p["mode"] for p in d["providers"]))'
-# 189 Counter({'manual': 116, 'api': 66, 'oauth': 6, 'dc': 1})
+# prints the provider count, then the count per mode
 ```
 <!-- facts:end -->
 
