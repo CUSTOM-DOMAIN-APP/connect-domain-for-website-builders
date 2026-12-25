@@ -44,7 +44,7 @@ Endpoint shapes here are abbreviated; always follow https://docs.customdomain.ai
 
 ## MCP server (for agents)
 
-Hosted MCP endpoint: `https://mcp.customdomain.ai/mcp` (streamable HTTP; an API key, OAuth client credentials via `https://mcp.customdomain.ai/token`, or a delegated agent token a person approves over OAuth at `https://api.customdomain.ai`). Server `customdomain-mcp` version 0.8.0, protocol revision `2025-11-25`, 29 tools for building and running a custom domain integration: applications, API keys, widget tokens, webhooks and their deliveries, connection status, recheck and diagnosis, certificate status, usage, analytics, members and the audit log. The live list is in [`mcp.json`](https://mcp.customdomain.ai/.well-known/agent/mcp.json). No tool accepts raw DNS records as input; record values are computed by the control plane from vetted templates.
+Hosted MCP endpoint: `https://mcp.customdomain.ai/mcp` (streamable HTTP; an API key, OAuth client credentials via `https://mcp.customdomain.ai/token`, or a delegated agent token a person approves over OAuth at `https://api.customdomain.ai`). Server `customdomain-mcp` version 0.9.0, protocol revision `2025-11-25`, 29 tools for building and running a custom domain integration: applications, API keys, widget tokens, webhooks and their deliveries, connection status, recheck and diagnosis, certificate status, usage, analytics, members and the audit log. The live list is in [`mcp.json`](https://mcp.customdomain.ai/.well-known/agent/mcp.json). No tool accepts raw DNS records as input; record values are computed by the control plane from vetted templates.
 
 ```bash
 claude mcp add --transport http customdomain https://mcp.customdomain.ai/mcp
